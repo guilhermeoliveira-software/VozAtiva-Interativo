@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APS Interativo - Projeto VozAtiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Incluindo a fonte Inter para estética moderna e legibilidade -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos customizados para a aplicação */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Configuração responsiva do contêiner do gráfico */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 60vh;
+            }
+        }
+        /* Estilos para a navegação sticky e ativa */
+        .nav-link.active {
+            font-weight: 600;
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+        }
+        /* Estilos para os botões de abas ativas */
+        .tab-btn.active {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Estilos para o fluxo de processo de teste (desktop) */
+        .process-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .process-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            position: relative;
+            padding: 10px 0;
+        }
+        /* Seta (conector) entre os passos no desktop */
+        @media (min-width: 768px) {
+            .process-step:not(:last-child)::after {
+                content: '→';
+                font-size: 2rem;
+                color: #9ca3af;
+                position: absolute;
+                top: 50%;
+                right: -2rem; /* Ajuste para o espaçamento */
+                transform: translateY(-50%);
+            }
+            .process-step {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                text-align: left;
+                padding-right: 4rem; /* Espaço para a seta */
+            }
+        }
+        /* Estilos para os Mockups do Protótipo */
+        .mockup-container {
+            position: relative;
+            border: 8px solid #333;
+            border-radius: 20px;
+            background-color: #eee;
+            aspect-ratio: 9/16;
+            max-height: 600px;
+            margin: 0 auto;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+    <script>
+        // Configuração do Tailwind (para garantir que a fonte Inter seja usada)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Cabeçalho Fixo (Sticky Header) para Navegação Rápida -->
+    <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-lg z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">
+                Projeto VozAtiva
+            </h1>
+            <!-- Menu para Desktop -->
+            <div class="hidden md:flex space-x-6">
+                <a href="#visao-geral" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">Visão Geral</a>
+                <a href="#produto" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">O Produto</a>
+                <a href="#ui-ux" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">UI/UX</a>
+                <a href="#processo" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">O Processo</a>
+                <a href="#backlog" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">Backlog</a>
+                <a href="#qualidade" class="nav-link text-gray-600 hover:text-blue-600 py-2 transition duration-150">Qualidade</a>
+            </div>
+            <!-- Botão de Menu para Mobile -->
+            <button id="mobile-menu-btn" aria-label="Menu" class="md:hidden text-2xl text-gray-700 p-2 rounded-lg hover:bg-gray-100 transition duration-150">
+                &#9776;
+            </button>
+        </nav>
+        <!-- Menu Mobile (oculto por padrão) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full z-40 border-t border-gray-100">
+            <a href="#visao-geral" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">Visão Geral</a>
+            <a href="#produto" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">O Produto</a>
+            <a href="#ui-ux" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">UI/UX</a>
+            <a href="#processo" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">O Processo</a>
+            <a href="#backlog" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">Backlog</a>
+            <a href="#qualidade" class="nav-link block px-4 py-3 text-gray-600 hover:bg-gray-100">Qualidade</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- SEÇÃO 1: VISÃO GERAL -->
+        <section id="visao-geral" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">Visão Geral do Relatório</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                Este documento interativo apresenta o Relatório da Atividade Prática Supervisionada (APS) focado no projeto "VozAtiva". O objetivo é transformar os dados do relatório acadêmico em uma experiência navegável, destacando as fases de Engenharia de Requisitos e Testes de Software aplicadas ao desenvolvimento de um aplicativo de inclusão digital para idosos.
+            </p>
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h3 class="text-xl font-semibold mb-4 text-gray-900">Detalhes da Atividade</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <span class="font-semibold text-blue-600">Alunos:</span>
+                        <p>José Guilherme Da Costa Oliveira / George Matheus</p>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-blue-600">Turma:</span>
+                        <p>ADS3M1</p>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-blue-600">Professor:</span>
+                        <p>Francisco Ricardo Almeida Amorim</p>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-blue-600">Data:</span>
+                        <p>29/10/2025</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: O PRODUTO (REQUISITOS - Q1.1) -->
+        <section id="produto" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">O Produto: VozAtiva (Questão 1.1)</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                O "VozAtiva" é um aplicativo de inclusão digital para idosos. Esta seção detalha o que o aplicativo deve fazer e as restrições de qualidade, explorando seus requisitos funcionais (RFs), não funcionais (RNFs) e os comandos de voz.
+            </p>
+
+            <!-- Abas para Requisitos -->
+            <div class="flex flex-wrap border-b border-gray-300 mb-6" id="produto-tabs-container">
+                <button data-tab="produto-rf" class="tab-btn active py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-blue-600 transition-all">Requisitos Funcionais</button>
+                <button data-tab="produto-rnf" class="tab-btn py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-blue-600 transition-all">Requisitos Não Funcionais</button>
+                <button data-tab="produto-comandos" class="tab-btn py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-blue-600 transition-all">Comandos de Voz</button>
+            </div>
+
+            <div id="produto-rf" class="tab-content active">
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-blue-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Descrição</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Justificativa</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF01</td><td class="px-6 py-4">O aplicativo deve permitir navegação completa por comandos de voz, reconhecendo frases naturais.</td><td class="px-6 py-4">Elimina barreiras de toque e leitura para idosos.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF02</td><td class="px-6 py-4">O sistema deve realizar chamadas de voz e vídeo com contatos pré-cadastrados.</td><td class="px-6 py-4">Combate o isolamento social.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF03</td><td class="px-6 py-4">O aplicativo deve criar lembretes de medicamentos com alarme sonoro e confirmação por voz ou toque.</td><td class="px-6 py-4">Garante adesão ao tratamento.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF04</td><td class="px-6 py-4">O sistema deve integrar com agenda de saúde para agendar consultas e exibir lembretes visuais/sonoros.</td><td class="px-6 py-4">Centraliza informações críticas de saúde.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF05</td><td class="px-6 py-4">O aplicativo deve enviar mensagens de voz automáticas para familiares em caso de inatividade >24h.</td><td class="px-6 py-4">Segurança: alerta cuidadores sobre possíveis emergências.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RF06</td><td class="px-6 py-4">O sistema deve conter um Botão SOS de alta visibilidade para ligar para serviços de emergência e contatos da família.</td><td class="px-6 py-4">Requisito de segurança essencial levantado na Elicitação.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="produto-rnf" class="tab-content">
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-blue-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Descrição</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Justificativa</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RNF01</td><td class="px-6 py-4">Interface com botões ≥ 60px, contraste ≥ 4.5:1, fonte ≥ 18pt, cores amigáveis.</td><td class="px-6 py-4">Atende WCAG 2.1 e garante legibilidade e usabilidade para idosos.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RNF02</td><td class="px-6 py-4">Tempo de resposta do assistente de voz ≤ 1,5 segundo.</td><td class="px-6 py-4">Evita frustração e melhora a experiência de usuário.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium text-blue-600">RNF03</td><td class="px-6 py-4">Suporte offline para chamadas de emergência (SOS) e lembretes de medicamentos.</td><td class="px-6 py-4">Garante funcionamento em áreas com internet instável.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="produto-comandos" class="tab-content">
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                    <p class="mb-4 text-sm text-gray-600">O sistema utiliza tecnologia de Reconhecimento de Fala (Speech-to-Text) com Processamento de Linguagem Natural (NLP) para identificar a intenção do idoso.</p>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-blue-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Categoria</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Comando de Voz (Exemplo)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Ação do Sistema</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr><td class="px-6 py-4 font-medium">Navegação</td><td class="px-6 py-4">“Abrir contatos”</td><td class="px-6 py-4">Abre tela de contatos</td></tr>
+                            <tr><td class="px-6 py-4 font-medium">Chamadas</td><td class="px-6 py-4">“Ligar para Maria”</td><td class="px-6 py-4">Inicia chamada de voz</td></tr>
+                            <tr><td class="px-6 py-4 font-medium">Lembretes</td><td class="px-6 py-4">“Que horas tomar remédio?”</td><td class="px-6 py-4">Responde e exibe a hora do próximo medicamento.</td></tr>
+                            <tr><td class="px-6 py-4 font-medium">Emergência</td><td class="px-6 py-4">“SOS” ou “Ajuda!”</td><td class="px-6 py-4">Ativa o fluxo do botão de emergência.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SEÇÃO 3: UI/UX (ANEXOS E RNF01) -->
+        <section id="ui-ux" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">Interface do Usuário (UI/UX)</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                A usabilidade é o requisito não funcional mais crítico (RNF01). Esta seção ilustra os protótipos de baixa fidelidade, focando na acessibilidade e na clareza dos elementos interativos.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-3">Mockup 1: Tela Inicial (Foco em RF01)</h3>
+                    <p class="mb-4 text-gray-600">Design minimalista, priorizando o microfone (voz) e o Botão SOS.</p>
+                    
+                    <!-- Simulação do Protótipo (Estilização de Celular) -->
+                    <div class="mockup-container">
+                        <div class="h-full flex flex-col justify-between p-4 bg-gray-100">
+                            <!-- Topo: Alerta de Bateria/Rede e Notificação -->
+                            <div class="flex justify-between items-start text-sm p-2">
+                                <span class="text-gray-700 font-semibold">9:41 AM</span>
+                                <div class="bg-red-500 rounded-full h-8 w-8 flex items-center justify-center font-bold text-white shadow-lg">!</div>
+                            </div>
+                            
+                            <!-- Centro: Microfone Gigante (VozAtiva) -->
+                            <div class="flex flex-col items-center justify-center flex-grow">
+                                <div class="w-2/3 h-1/4 bg-blue-600 rounded-full flex items-center justify-center shadow-2xl shadow-blue-400/50 cursor-pointer transition transform hover:scale-105">
+                                    <span class="text-5xl text-white">&#127908;</span> <!-- Ícone de Microfone/Voz -->
+                                </div>
+                                <p class="mt-4 text-lg text-gray-700 font-medium">Diga "Ligar para..." ou "Abrir..."</p>
+                            </div>
+
+                            <!-- Botão SOS Fixo e Grande -->
+                            <div class="flex justify-center p-2">
+                                <div class="bg-red-600 text-white rounded-xl px-10 py-4 text-xl font-bold shadow-xl hover:bg-red-700 transition-colors cursor-pointer">
+                                    BOTÃO SOS
+                                </div>
+                            </div>
+
+                            <!-- Navegação de Toque (Redundância) -->
+                            <div class="flex justify-around p-2 text-sm text-gray-700 border-t border-gray-300 pt-2 font-medium">
+                                <span>Contatos</span>
+                                <span>Lembretes</span>
+                                <span>Agenda</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="mt-6 list-disc list-inside space-y-2 text-gray-700">
+                        <li><span class="font-semibold text-blue-600">Microfone:</span> Elemento principal para comando de voz (RF01).</li>
+                        <li><span class="font-semibold text-red-600">Botão SOS:</span> Acessível para emergências (RF06).</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-3">Mockup 2: Lembrete de Remédio (Foco em RF03)</h3>
+                    <p class="mb-4 text-gray-600">Tela de alarme de medicamento com confirmação clara para evitar erros na dosagem.</p>
+
+                    <div class="mockup-container">
+                        <div class="h-full flex flex-col justify-start p-6 bg-yellow-50">
+                            <!-- Cabeçalho de Alarme -->
+                            <div class="text-center mb-10">
+                                <p class="text-lg font-semibold text-yellow-700">ALARME DE MEDICAMENTO</p>
+                                <p class="text-6xl font-extrabold text-red-600 animate-pulse">8:00 AM</p>
+                            </div>
+                            
+                            <!-- Detalhes do Medicamento -->
+                            <div class="bg-white p-6 rounded-xl shadow-xl mb-12 border-l-4 border-red-500">
+                                <p class="text-2xl font-bold text-gray-800">Losartana</p>
+                                <p class="text-md text-gray-600">1 Comprimido | Diário</p>
+                                <p class="text-sm mt-3 text-red-500 font-semibold italic">"Por favor, confirme se tomou o medicamento."</p>
+                            </div>
+
+                            <!-- Botão de Confirmação Principal -->
+                            <div class="flex flex-col items-center justify-center flex-grow">
+                                <div class="w-full bg-green-600 text-white rounded-xl py-6 text-3xl font-bold shadow-xl hover:bg-green-700 transition-colors cursor-pointer">
+                                    TOMEI AGORA
+                                </div>
+                                <div class="text-red-500 mt-4 text-sm underline cursor-pointer hover:text-red-700">
+                                    Adiar por 5 minutos
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="mt-6 list-disc list-inside space-y-2 text-gray-700">
+                        <li><span class="font-semibold text-green-600">Botão "TOMEI AGORA":</span> Grande (≥ 60px) e com cor de ação primária (RNF01).</li>
+                        <li><span class="font-semibold">Confirmação:</span> O sistema deve pedir confirmação verbalmente e por toque.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: O PROCESSO DE ENGENHARIA (Q1.2) -->
+        <section id="processo" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">O Processo de Engenharia (Questão 1.2)</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                Abordagem de Engenharia de Requisitos focada em Elicitação empática com o usuário-alvo (idosos) e estrutura de equipe ágil.
+            </p>
+
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">Elicitação de Requisitos</h3>
+            <div class="grid md:grid-cols-2 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-3 text-blue-600">Entrevista Estruturada</h4>
+                    <p class="mb-2"><span class="font-semibold">Público:</span> 5 idosos (65–82 anos), 3 cuidadores.</p>
+                    <p class="mb-4"><span class="font-semibold">Resultados Chave:</span></p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><span class="font-semibold">RF06 Descoberto:</span> A necessidade de um Botão SOS para segurança imediata.</li>
+                        <li><span class="font-semibold">Ajuste de RF03:</span> Lembretes devem insistir e repetir alarmes.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-3 text-blue-600">Prototipagem e Teste</h4>
+                    <p class="mb-2"><span class="font-semibold">Método:</span> Protótipo de baixa fidelidade para validar usabilidade.</p>
+                    <p class="mb-4"><span class="font-semibold">Feedback de Usabilidade:</span></p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><span class="font-semibold">RNF01 Ação:</span> Aumento do ícone do microfone e botão "TOMEI AGORA".</li>
+                        <li><span class="font-semibold">Onboarding:</span> Adicionado tutorial por voz para guiar o primeiro uso.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">Papéis e Responsabilidades na Engenharia de Requisitos</h3>
+            <div class="bg-white rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-blue-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Papel</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Responsabilidades na Engenharia de Requisitos</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr><td class="px-6 py-4 font-semibold text-gray-800">Product Owner (PO)</td><td class="px-6 py-4">Representa os idosos e cuidadores, define e prioriza o backlog (MoSCoW/SP), e é o validador final dos requisitos (Testes de Aceitação).</td></tr>
+                        <tr><td class="px-6 py-4 font-semibold text-gray-800">Scrum Master</td><td class="px-6 py-4">Garante que o processo de elicitação seja justo e inclusivo, removendo barreiras de comunicação entre a equipe e os usuários.</td></tr>
+                        <tr><td class="px-6 py-4 font-semibold text-gray-800">Dev Team</td><td class="px-6 py-4">Avalia a viabilidade técnica dos RFs/RNFs (ex: tempo de resposta da IA - RNF02) e sugere soluções de arquitetura.</td></tr>
+                        <tr><td class="px-6 py-4 font-semibold text-gray-800">QA (Quality Assurance)</td><td class="px-6 py-4">Cria critérios de aceitação com base nos requisitos, testa a usabilidade (RNF01) e elabora os Casos de Teste (CTs).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: BACKLOG DO PRODUTO (Q1.3) -->
+        <section id="backlog" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">Backlog do Produto (Questão 1.3)</h2>
+            <p class="text-lg text-gray-600 mb-8">
+                O backlog prioriza (MoSCoW: Must/Should/Could) e estima (Story Points - SP) as Histórias de Usuário. O gráfico abaixo visualiza a correlação entre o Esforço (eixo X) e a Prioridade (eixo Y).
+            </p>
+            
+            <!-- Gráfico de Bolhas (Prioridade vs. Esforço) -->
+            <div class="bg-white p-4 md:p-8 rounded-xl shadow-lg border border-gray-200 mb-10">
+                <h3 class="text-xl font-semibold mb-4 text-center text-gray-900">Visualização do Backlog: Prioridade vs. Esforço</h3>
+                <div class="chart-container">
+                    <canvas id="backlogChart"></canvas>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">Itens do Backlog</h3>
+            <div class="bg-white rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-blue-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">História de Usuário / Requisito</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Prioridade</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-700 uppercase tracking-wider">Esforço (SP)</th>
+                        </tr>
+                    </thead>
+                    <!-- Tabela preenchida via JavaScript -->
+                    <tbody class="bg-white divide-y divide-gray-200" id="backlog-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: QUALIDADE E TESTES (Q2.1, 2.2, 2.3, 2.4) -->
+        <section id="qualidade" class="mb-16 pt-16 -mt-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 border-b-2 pb-2 border-blue-500">Qualidade e Testes de Software (Questão 2)</h2>
+            
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">2.1. Processo de Testes em Organizações</h3>
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 mb-10">
+                <p class="mb-3 text-gray-700">
+                    Em um ambiente empresarial, o processo de testes é integrado ao ciclo de desenvolvimento desde o início (**Shift Left**). Ele é uma disciplina contínua que abrange **Planejamento, Análise, Design, Execução, Reporte e Fechamento**.
+                </p>
+                <p class="text-gray-700">
+                    A importância desse processo é crucial: **1) Garantia de Qualidade:** Assegura que o VozAtiva cumpra requisitos críticos de acessibilidade (RNF01) e segurança (RF03, RF06). **2) Redução de Custos:** A correção de falhas identificadas no início do desenvolvimento é **exponencialmente mais barata** do que a correção de bugs em produção. Para um app de saúde, a qualidade evita riscos jurídicos e danos à vida.
+                </p>
+            </div>
+            
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">Ciclo de Vida do Teste (Process Flow)</h3>
+            <div class="process-flow flex-col md:flex-row bg-white p-6 rounded-xl shadow-lg border border-gray-200 mb-10 overflow-x-auto">
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">1. Planejamento</span></div>
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">2. Análise</span></div>
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">3. Design</span></div>
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">4. Execução</span></div>
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">5. Reporte</span></div>
+                <div class="process-step p-2"><span class="font-semibold text-blue-600">6. Fechamento</span></div>
+            </div>
+
+            <h3 class="text-2xl font-semibold mb-4 text-gray-900">2.2. Simulação de Testes e Falhas</h3>
+            <p class="text-gray-600 mb-6">Simulação de 2 casos de teste, cada um resultando em um Relatório de Defeito (Bug Report).</p>
+            
+            <!-- Abas para Casos de Teste -->
+            <div class="flex flex-wrap border-b border-gray-300 mb-6" id="testes-tabs-container">
+                <button data-tab="testes-bug1" class="tab-btn active py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-blue-600 transition-all">CT-02: Comando de Voz</button>
+                <button data-tab="testes-bug2" class="tab-btn py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-blue-600 transition-all">CT-04: Confirmação de Remédio</button>
+            </div>
+
+            <div id="testes-bug1" class="tab-content active grid md:grid-cols-2 gap-6">
+                <!-- Caso de Teste -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-red-300">
+                    <h4 class="text-xl font-bold mb-3 text-red-600">Caso de Teste (CT-02)</h4>
+                    <p><span class="font-semibold">Requisito:</span> RF01 (Navegação por Voz).</p>
+                    <p><span class="font-semibold">Cenário:</span> Comando de voz em ambiente ruidoso.</p>
+                    <p><span class="font-semibold">Passos:</span> Dizer “Ligar para Maria” com som ambiente (música) alto.</p>
+                    <p><span class="font-semibold">Esperado:</span> O sistema deve pedir para repetir ou tentar cancelar o ruído.</p>
+                    <p><span class="font-semibold">Resultado Real:</span> O aplicativo trava e o ícone do microfone desaparece.</p>
+                    <p class="mt-4"><span class="font-bold text-red-600">Status: FALHOU (Falha de Estabilidade)</span></p>
+                </div>
+                <!-- Relatório de Defeito -->
+                <div class="bg-red-50 p-6 rounded-xl shadow-lg border border-red-300">
+                    <h4 class="text-xl font-bold mb-3 text-red-700">Bug Report (BUG-001)</h4>
+                    <p><span class="font-semibold">Título:</span> Travamento na tentativa de comando de voz com ruído.</p>
+                    <p><span class="font-semibold">Severidade:</span> <span class="text-red-700 font-bold">Alta</span> (Bloqueia função primária do app).</p>
+                    <p><span class="font-semibold">Ambiente:</span> Android 13, Conexão 4G.</p>
+                    <p><span class="font-semibold">Sugestão:</span> Implementar cancelamento de ruído ou filtro no microfone.</p>
+                </div>
+            </div>
+
+            <div id="testes-bug2" class="tab-content grid md:grid-cols-2 gap-6">
+                <!-- Caso de Teste -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-red-300">
+                    <h4 class="text-xl font-bold mb-3 text-red-600">Caso de Teste (CT-04)</h4>
+                    <p><span class="font-semibold">Requisito:</span> RF03 (Confirmação de Lembrete).</p>
+                    <p><span class="font-semibold">Cenário:</span> Idoso confirma que tomou o remédio por voz.</p>
+                    <p><span class="font-semibold">Passos:</span> O alarme toca. O idoso diz “Eu tomei agora o meu Losartana.”</p>
+                    <p><span class="font-semibold">Esperado:</span> Marca o medicamento como tomado, desativa o alarme e registra o horário.</p>
+                    <p><span class="font-semibold">Resultado Real:</span> O alarme continua a tocar; a frase não é reconhecida como comando de ação.</p>
+                    <p class="mt-4"><span class="font-bold text-red-600">Status: FALHOU (Falha de Requisito Funcional)</span></p>
+                </div>
+                <!-- Relatório de Defeito -->
+                <div class="bg-red-50 p-6 rounded-xl shadow-lg border border-red-300">
+                    <h4 class="text-xl font-bold mb-3 text-red-700">Bug Report (BUG-002)</h4>
+                    <p><span class="font-semibold">Título:</span> NLP falha em mapear confirmações variadas (sinônimos) para a ação "tomado".</p>
+                    <p><span class="font-semibold">Severidade:</span> Média (Exige repetição do comando ou toque manual).</p>
+                    <p><span class="font-semibold">Passos:</span> 1. Ativar alarme. 2. Dizer frase natural de confirmação.</p>
+                    <p><span class="font-semibold">Sugestão:</span> Treinar o modelo de NLP com mais sinônimos para a intenção de "Confirmar Medicamento".</p>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-semibold mt-10 mb-4 text-gray-900">2.3. Padrões de Testes e 2.4. Práticas Ágeis</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Padrão 1: Unitário -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-2 text-blue-600">Teste Unitário (Padrão)</h4>
+                    <p class="mb-2">Testam o menor componente de código isoladamente.</p>
+                    <p class="font-mono text-sm text-gray-700 bg-gray-100 p-2 rounded mt-2">Ex: Verificar se a função `registraMedicamento()` salva corretamente no banco de dados.</p>
+                </div>
+                <!-- Padrão 2: Aceitação -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-2 text-blue-600">Teste de Aceitação (Padrão)</h4>
+                    <p class="mb-2">Validam o produto final com o cliente/usuário (PO).</p>
+                    <p class="font-mono text-sm text-gray-700 bg-gray-100 p-2 rounded mt-2">Ex: Uma sessão de uso guiada com 3 idosos para validar se o botão SOS é intuitivo (RNF01).</p>
+                </div>
+                <!-- Prática Ágil: BDD -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 md:col-span-3">
+                    <h4 class="text-xl font-bold mb-2 text-blue-600">BDD (Behavior-Driven Development)</h4>
+                    <p class="mb-3">Prática ágil que usa linguagem natural (Gherkin) para definir o comportamento esperado, alinhando a comunicação entre a área de negócios (PO) e a técnica (Dev/QA).</p>
+                    <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto shadow-inner"><code class="language-gherkin">Feature: Confirmação de Medicamento por Voz
+
+  Scenario: Idoso confirma toma por toque no botão principal (RF03/RNF01)
+    Given que o alarme de medicamento 'Losartana' está ativo
+    And o botão 'TOMEI AGORA' está visível (RNF01)
+    When o idoso toca no botão 'TOMEI AGORA'
+    Then o sistema deve registrar a hora da tomada
+    And o alarme deve ser desativado
+    And uma mensagem de voz deve dizer "Remédio registrado, bom dia!"
+</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="text-center py-8 border-t border-gray-200 mt-12 text-gray-500 bg-white shadow-inner">
+        <p>Relatório Interativo da APS de Engenharia de Software (2025.2).</p>
+        <p class="text-sm mt-1">Alunos: José Guilherme Da Costa Oliveira / George Matheus</p>
+    </footer>
+
+    <!-- Scripts de Interação (JS) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // Dados do Backlog para o Gráfico e a Tabela
+            const backlogData = [
+                { id: "PB-01", historia: "Como idoso, quero ligar por voz para contatos salvos (RF02).", prioridade: "Must", esforco: 5 },
+                { id: "PB-02", historia: "Como idoso, quero lembretes de remédio com alarme e confirmação (RF03).", prioridade: "Must", esforco: 8 },
+                { id: "PB-03", historia: "Como familiar, quero cadastrar contatos de emergência (RF05).", prioridade: "Must", esforco: 5 },
+                { id: "PB-04", historia: "Como idoso, quero botão SOS que liga para SAMU e família (RF06).", prioridade: "Must", esforco: 8 },
+                { id: "PB-05", historia: "Como sistema, devo alertar família se não houver atividade.", prioridade: "Should", esforco: 13 },
+                { id: "PB-06", historia: "Como idoso, quero tutorial por voz no primeiro uso.", prioridade: "Should", esforco: 5 },
+                { id: "PB-07", historia: "Como app, devo funcionar offline para lembretes e SOS (RNF03).", prioridade: "Could", esforco: 8 },
+                { id: "PB-08", historia: "Como idoso, quero ajustar volume e tom da voz da IA.", prioridade: "Could", esforco: 3 }
+            ];
+
+            // Mapeamento de Prioridades para o Gráfico (Eixo Y)
+            const priorityMap = { 'Must': 3, 'Should': 2, 'Could': 1 };
+            const priorityColors = { 'Must': 'rgba(239, 68, 68, 0.8)', 'Should': 'rgba(234, 179, 8, 0.8)', 'Could': 'rgba(34, 197, 94, 0.8)' };
+            const priorityBorders = { 'Must': 'rgba(239, 68, 68, 1)', 'Should': 'rgba(234, 179, 8, 1)', 'Could': 'rgba(34, 197, 94, 1)' };
+
+            // Preparação dos dados para o Chart.js (Gráfico de Bolhas)
+            const chartData = backlogData.map(item => ({
+                x: item.esforco,
+                y: priorityMap[item.prioridade],
+                r: item.esforco * 2 + 5, // Raio (tamanho da bolha) baseado no esforço
+                ...item
+            }));
+
+            const ctx = document.getElementById('backlogChart');
+            if (ctx) {
+                new Chart(ctx.getContext('2d'), {
+                    type: 'bubble',
+                    data: {
+                        datasets: [{
+                            label: 'Itens do Backlog',
+                            data: chartData,
+                            backgroundColor: context => priorityColors[context.raw.prioridade],
+                            borderColor: context => priorityBorders[context.raw.prioridade],
+                            borderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: (context) => context[0].raw.id,
+                                    label: function(context) {
+                                        const item = context.raw;
+                                        // Limita o tamanho da história no tooltip
+                                        const historia = item.historia.length > 50 ? item.historia.substring(0, 50) + '...' : item.historia;
+                                        return [
+                                            `História: ${historia}`,
+                                            `Prioridade: ${item.prioridade}`,
+                                            `Esforço: ${item.esforco} SP`
+                                        ];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Esforço (Story Points)',
+                                    font: { size: 14, weight: 'bold' }
+                                },
+                                min: 0,
+                                max: 15,
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Prioridade',
+                                    font: { size: 14, weight: 'bold' }
+                                },
+                                ticks: {
+                                    // Mapeia os valores numéricos de volta para as strings MoSCoW
+                                    callback: (value) => ({ 3: 'Must Have', 2: 'Should Have', 1: 'Could Have' }[value]),
+                                    stepSize: 1
+                                },
+                                min: 0.5,
+                                max: 3.5,
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Preenchimento da Tabela do Backlog
+            const backlogTableBody = document.getElementById('backlog-table-body');
+            if (backlogTableBody) {
+                backlogData.forEach(item => {
+                    const row = document.createElement('tr');
+                    // Define a cor de acordo com a prioridade para destaque visual na tabela
+                    let colorClass = '';
+                    if (item.prioridade === 'Must') colorClass = 'text-red-600 font-semibold';
+                    else if (item.prioridade === 'Should') colorClass = 'text-yellow-600 font-semibold';
+                    else if (item.prioridade === 'Could') colorClass = 'text-green-600 font-semibold';
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">${item.id}</td>
+                        <td class="px-6 py-4">${item.historia}</td>
+                        <td class="px-6 py-4 whitespace-nowrap ${colorClass}">${item.prioridade}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${item.esforco}</td>
+                    `;
+                    backlogTableBody.appendChild(row);
+                });
+            }
+
+            // Função para gerenciar o comportamento das Abas (Tabs)
+            function setupTabs(containerId, contentPrefix) {
+                const tabContainer = document.getElementById(containerId);
+                if (!tabContainer) return;
+
+                const tabButtons = tabContainer.querySelectorAll('.tab-btn');
+                // Seleciona todos os conteúdos que começam com o prefixo
+                const tabContents = document.querySelectorAll(`[id^="${contentPrefix}-"]`);
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const tabId = button.getAttribute('data-tab');
+
+                        // Remove a classe 'active' de todos os botões e conteúdos
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        tabContents.forEach(content => content.classList.remove('active'));
+
+                        // Adiciona a classe 'active' ao botão clicado e ao conteúdo correspondente
+                        button.classList.add('active');
+                        const activeContent = document.getElementById(tabId);
+                        if (activeContent) {
+                            activeContent.classList.add('active');
+                        }
+                    });
+                });
+            }
+
+            // Inicialização das abas de Requisitos e Testes
+            setupTabs('produto-tabs-container', 'produto');
+            setupTabs('testes-tabs-container', 'testes');
+
+            // Gerenciamento do Menu Mobile
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // Smooth Scroll e Destaque do Link Ativo na Navegação
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    // Fecha o menu mobile ao clicar no link
+                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                    // Implementa o smooth scroll
+                    if (link.hash) {
+                        const targetElement = document.querySelector(link.hash);
+                        if (targetElement) {
+                            e.preventDefault();
+                            targetElement.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+
+            // Observer para destacar o link de navegação ativo ao rolar a página
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${entry.target.id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
