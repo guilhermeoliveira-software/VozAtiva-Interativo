@@ -187,6 +187,7 @@ Teste de Aceitação (UAT): Sessões de uso guiadas com idosos para validar se o
 
 🚀 Como Visualizar o Projeto
 
-Para explorar o Relatório Interativo completo (incluindo o código-fonte HTML/JS/CSS do documento), navegue até o arquivo aps_vozativa_spa.html ou clique no link de preview da sua plataforma de desenvolvimento.
+Para explorar o Relatório Interativo completo (incluindo o código-fonte HTML/JS/CSS do documento), navegue até o arquivo index.html ou clique no link de preview da sua plataforma de desenvolvimento.
 
-Relatório Interativo: aps_vozativa_spa.html
+
+Relatório Interativo: index.html
